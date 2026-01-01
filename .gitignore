@@ -1,0 +1,187 @@
+################################################################################
+# CitizenFix Monorepo - Git Ignore Configuration
+# Comprehensive ignore rules for Node.js, TypeScript, and development files
+################################################################################
+
+#===============================================================================
+# DEPENDENCIES
+#===============================================================================
+node_modules/
+.pnp
+.pnp.js
+.yarn/
+
+#===============================================================================
+# BUILD OUTPUTS
+#===============================================================================
+# TypeScript
+dist/
+build/
+*.tsbuildinfo
+.next/
+out/
+
+# Compiled JavaScript
+*.js.map
+*.d.ts
+
+# Bundle analysis
+.next/analyze/
+bundle-analyzer-report.html
+
+#===============================================================================
+# ENVIRONMENT & SECRETS
+#===============================================================================
+# Environment files (keep .example versions)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env*.local
+
+# Never commit these
+*.pem
+*.key
+*.crt
+secrets/
+.secrets/
+
+#===============================================================================
+# LOGS & DEBUG
+#===============================================================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+
+#===============================================================================
+# TESTING
+#===============================================================================
+coverage/
+.nyc_output/
+*.lcov
+test-results/
+playwright-report/
+playwright/.cache/
+
+#===============================================================================
+# IDE & EDITOR
+#===============================================================================
+# VS Code (keep shared settings in .vscode but ignore personal)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# JetBrains IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+#===============================================================================
+# OPERATING SYSTEM
+#===============================================================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Linux
+.directory
+
+#===============================================================================
+# UPLOADS & MEDIA
+#===============================================================================
+# Uploaded files (these should be stored externally in production)
+apps/backend/uploads/*
+!apps/backend/uploads/.gitkeep
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+
+#===============================================================================
+# DATABASE
+#===============================================================================
+# SQL Server backup files
+*.bak
+*.mdf
+*.ldf
+*.ndf
+
+# SQLite
+*.sqlite
+*.sqlite3
+*.db
+
+#===============================================================================
+# DOCKER
+#===============================================================================
+# Docker volumes (if mounted locally)
+docker-volumes/
+.docker/
+
+#===============================================================================
+# PACKAGE MANAGER LOCKS (keep only one)
+#===============================================================================
+# If using npm, keep package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+#===============================================================================
+# MISC
+#===============================================================================
+# Storybook
+storybook-static/
+
+# Turborepo
+.turbo
+
+# Vercel
+.vercel
+
+# Debug
+.debug/
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+
+# Documentation generation
+docs/api/
+typedoc/
+
+# Sentry
+.sentryclirc
+
+# Generated files
+generated/
+*.generated.*
