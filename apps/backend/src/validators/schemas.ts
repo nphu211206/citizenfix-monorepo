@@ -169,6 +169,7 @@ export const reportFilterSchema = paginationSchema.extend({
     fromDate: z.coerce.date().optional(),
     toDate: z.coerce.date().optional(),
     search: z.string().max(100).optional(),
+    organizationId: z.coerce.number().int().positive().optional(),
 });
 
 // =============================================================================

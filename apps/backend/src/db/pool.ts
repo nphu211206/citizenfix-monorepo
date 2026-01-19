@@ -19,19 +19,19 @@ import { logger } from '../utils/logger';
 // =============================================================================
 
 const config: sql.config = {
-    server: process.env.DB_HOST || 'localhost',
-    port: parseInt(process.env.DB_PORT || '1433', 10),
-    user: process.env.DB_USER || 'sa',
-    password: process.env.DB_PASSWORD || 'Nphu211206@',
-    database: process.env.DB_NAME || 'citizenfix',
+    server: 'localhost',
+    port: 14330, // Hardcoded to match Docker
+    user: 'sa',
+    password: 'YourStrong!Passw0rd',
+    database: 'citizenfix',
     options: {
-        encrypt: process.env.DB_ENCRYPT === 'true',
-        trustServerCertificate: process.env.DB_TRUST_SERVER_CERTIFICATE !== 'false',
+        encrypt: false, // Localhost doesn't usually use SSL
+        trustServerCertificate: true,
         enableArithAbort: true,
     },
     pool: {
-        min: parseInt(process.env.DB_POOL_MIN || '2', 10),
-        max: parseInt(process.env.DB_POOL_MAX || '10', 10),
+        min: 2,
+        max: 10,
         idleTimeoutMillis: 30000,
     },
     requestTimeout: 30000,
@@ -225,6 +225,83 @@ export function transactionRequest(transaction: sql.Transaction): sql.Request {
 }
 
 // =============================================================================
+// SIMPLE QUERY HELPERS (auto-infer types)
+// =============================================================================
+
+/**
+ * Infer SQL type from JavaScript value
+ */
+function inferSqlType(value: any): any {
+    if (value === null || value === undefined) {
+        return sql.NVarChar;
+    }
+    if (typeof value === 'string') {
+        return sql.NVarChar(Math.max(value.length * 2, 255));
+    }
+    if (typeof value === 'number') {
+        return Number.isInteger(value) ? sql.Int : sql.Float;
+    }
+    if (typeof value === 'boolean') {
+        return sql.Bit;
+    }
+    if (value instanceof Date) {
+        return sql.DateTime2;
+    }
+    return sql.NVarChar;
+}
+
+/**
+ * Execute a SQL query with auto-typed parameters
+ * This is a convenience wrapper that infers SQL types from JavaScript values
+ */
+export async function queryRaw<T = any>(
+    sqlQuery: string,
+    params?: Record<string, any>
+): Promise<sql.IResult<T>> {
+    const dbPool = await getPool();
+    const request = dbPool.request();
+
+    if (params) {
+        for (const [name, value] of Object.entries(params)) {
+            const sqlType = inferSqlType(value);
+            request.input(name, sqlType, value);
+        }
+    }
+
+    try {
+        return await request.query<T>(sqlQuery);
+    } catch (error: any) {
+        logger.error('Query execution error:', {
+            query: sqlQuery.substring(0, 200),
+            error: error.message,
+        });
+        throw error;
+    }
+}
+
+/**
+ * Execute a query and return single record (auto-typed params)
+ */
+export async function queryOneRaw<T = any>(
+    sqlQuery: string,
+    params?: Record<string, any>
+): Promise<T | null> {
+    const result = await queryRaw<T>(sqlQuery, params);
+    return result.recordset[0] || null;
+}
+
+/**
+ * Execute a query and return all records (auto-typed params)
+ */
+export async function queryManyRaw<T = any>(
+    sqlQuery: string,
+    params?: Record<string, any>
+): Promise<T[]> {
+    const result = await queryRaw<T>(sqlQuery, params);
+    return result.recordset;
+}
+
+// =============================================================================
 // SQL TYPE HELPERS (for convenience)
 // =============================================================================
 
@@ -245,3 +322,4 @@ export const SqlTypes = {
 
 // Export sql module for direct access when needed
 export { sql };
+

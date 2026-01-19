@@ -1,10 +1,10 @@
 /******************************************************************************
  * CitizenFix Frontend - Create Report Page
  * 
- * Form for creating new infrastructure reports with image upload
+ * Form for creating new infrastructure reports with REAL Gemini AI image analysis
  * 
  * Author: CitizenFix Team
- * Version: 1.0.0
+ * Version: 2.0.0
  *****************************************************************************/
 
 'use client';
@@ -18,11 +18,15 @@ import {
     AlertTriangle,
     Info,
     ArrowLeft,
-    Loader2
+    Loader2,
+    Sparkles,
+    CheckCircle,
+    Brain
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Layout, AnimatedButton, FileUploadDropzone } from '@/components';
 import { reportsApi, categoriesApi } from '@/lib/api';
+import { useGeminiAI, fileToBase64, severityConfig, categoryMapping } from '@/hooks/useGeminiAI';
 import { cn } from '@/lib/utils';
 import useSWR from 'swr';
 
@@ -63,6 +67,52 @@ export default function CreateReportPage() {
     const [files, setFiles] = useState<File[]>([]);
     const [errors, setErrors] = useState<Record<string, string>>({});
 
+    // Real Gemini AI Hook 🧠
+    const { isAnalyzing, error: aiError, result: aiResult, analyzeImage, reset: resetAI } = useGeminiAI();
+
+    // Perform Real Gemini AI Analysis
+    const performRealAIAnalysis = async (file: File) => {
+        try {
+            const base64 = await fileToBase64(file);
+            const result = await analyzeImage(base64);
+
+            if (result) {
+                toast.success(`🤖 AI Phân tích: ${result.issueType} (${Math.round(result.confidence * 100)}%)`, {
+                    duration: 5000,
+                    icon: '✨'
+                });
+            } else if (aiError) {
+                toast.error('AI không thể phân tích hình ảnh');
+            }
+        } catch (error) {
+            console.error('AI Analysis Error:', error);
+            toast.error('Lỗi khi phân tích hình ảnh');
+        }
+    };
+
+    // Auto-trigger AI when first file is uploaded
+    useEffect(() => {
+        if (files.length > 0 && !aiResult && !isAnalyzing) {
+            performRealAIAnalysis(files[0]);
+        }
+    }, [files]);
+
+    const applyAISuggestion = () => {
+        if (!aiResult) return;
+
+        // Map AI category to form category
+        const categoryId = categoryMapping[aiResult.category] || '';
+
+        setFormData(prev => ({
+            ...prev,
+            title: `${aiResult.issueType}`,
+            description: `${aiResult.description}\n\nĐề xuất xử lý:\n${aiResult.suggestions.map((s, i) => `${i + 1}. ${s}`).join('\n')}\n\nThời gian ước tính: ${aiResult.estimatedRepairTime}`,
+            priority: aiResult.severity,
+            categoryId: categoryId
+        }));
+        toast.success('Đã áp dụng phân tích của Gemini AI!', { icon: '🚀' });
+    };
+
     const [formData, setFormData] = useState<FormData>({
         title: '',
         description: '',
@@ -78,13 +128,14 @@ export default function CreateReportPage() {
         reporterEmail: '',
     });
 
+
     // Fetch categories
     const { data: categoriesData } = useSWR('/categories?activeOnly=true', async () => {
         const res = await categoriesApi.getAll(true);
         return res.data.data;
     });
 
-    const categories: Category[] = categoriesData || [];
+    const categories: Category[] = Array.isArray(categoriesData) ? categoriesData : [];
 
     // Handle input change
     const handleChange = (
@@ -403,6 +454,69 @@ export default function CreateReportPage() {
                             maxFiles={5}
                             maxSize={10 * 1024 * 1024}
                         />
+
+                        {/* AI Analysis Result UI */}
+                        {(isAnalyzing || aiResult) && (
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                className="mt-4 p-4 rounded-xl border-2 border-primary-500/20 bg-primary-50 dark:bg-primary-900/10 relative overflow-hidden"
+                            >
+                                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-400 via-accent-400 to-primary-400 animate-shimmer" />
+
+                                <div className="flex items-center gap-3 mb-2">
+                                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white font-bold">
+                                        AI
+                                    </div>
+                                    <h3 className="font-bold text-surface-900 dark:text-white">CitizenFix AI Vision</h3>
+                                    {isAnalyzing && <span className="text-xs text-primary-600 animate-pulse">Đang phân tích hình ảnh...</span>}
+                                </div>
+
+                                {!isAnalyzing && aiResult && (
+                                    <div className="space-y-2">
+                                        <div className="flex justify-between items-center text-sm">
+                                            <span className="text-surface-600 dark:text-surface-300">Phát hiện:</span>
+                                            <span className="font-semibold text-surface-900 dark:text-white">{aiResult.issueType}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center text-sm">
+                                            <span className="text-surface-600 dark:text-surface-300">Độ tin cậy:</span>
+                                            <span className="font-semibold text-success-600">{Math.round(aiResult.confidence * 100)}%</span>
+                                        </div>
+                                        <div className="flex justify-between items-center text-sm">
+                                            <span className="text-surface-600 dark:text-surface-300">Mức độ:</span>
+                                            <span className={cn(
+                                                "font-bold px-2 py-0.5 rounded",
+                                                aiResult.severity === 'critical' ? 'bg-danger-100 text-danger-700' :
+                                                    aiResult.severity === 'high' ? 'bg-danger-50 text-danger-600' :
+                                                        aiResult.severity === 'medium' ? 'bg-warning-100 text-warning-700' :
+                                                            'bg-success-100 text-success-700'
+                                            )}>{severityConfig[aiResult.severity]?.label || aiResult.severity}</span>
+                                        </div>
+                                        <div className="flex justify-between items-center text-sm">
+                                            <span className="text-surface-600 dark:text-surface-300">Danh mục:</span>
+                                            <span className="font-semibold text-primary-600">{aiResult.category}</span>
+                                        </div>
+                                        {aiResult.safetyRisk && (
+                                            <div className="flex items-center gap-2 text-danger-600 text-sm bg-danger-50 dark:bg-danger-900/20 p-2 rounded-lg">
+                                                <AlertTriangle className="w-4 h-4" />
+                                                <span className="font-medium">Cảnh báo: Có nguy cơ an toàn!</span>
+                                            </div>
+                                        )}
+
+                                        <div className="pt-2 mt-2 border-t border-primary-200 dark:border-primary-800">
+                                            <button
+                                                type="button"
+                                                onClick={applyAISuggestion}
+                                                className="w-full py-2 bg-white dark:bg-surface-800 border border-primary-200 dark:border-primary-700 rounded-lg text-primary-600 dark:text-primary-400 text-sm font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-colors flex items-center justify-center gap-2"
+                                            >
+                                                <Sparkles className="w-4 h-4" />
+                                                Áp dụng phân tích AI
+                                            </button>
+                                        </div>
+                                    </div>
+                                )}
+                            </motion.div>
+                        )}
                     </div>
 
                     {/* Anonymous Toggle */}

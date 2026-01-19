@@ -15,6 +15,10 @@ import {
     updateReport,
     deleteReport,
     getReportStats,
+    assignReport,
+    getCategoryStats,
+    getDistrictStats,
+    getMonthlyStats,
 } from '../controllers/reportController';
 import { validateBody, validateQuery } from '../middleware/validate';
 import {
@@ -78,6 +82,42 @@ router.get('/', validateQuery(reportFilterSchema), getReports);
  *         description: Report statistics
  */
 router.get('/stats', getReportStats);
+
+/**
+ * @swagger
+ * /api/reports/stats/categories:
+ *   get:
+ *     summary: Get category statistics for dashboard
+ *     tags: [Reports]
+ *     responses:
+ *       200:
+ *         description: Category statistics
+ */
+router.get('/stats/categories', getCategoryStats);
+
+/**
+ * @swagger
+ * /api/reports/stats/districts:
+ *   get:
+ *     summary: Get district statistics for dashboard
+ *     tags: [Reports]
+ *     responses:
+ *       200:
+ *         description: District statistics
+ */
+router.get('/stats/districts', getDistrictStats);
+
+/**
+ * @swagger
+ * /api/reports/stats/monthly:
+ *   get:
+ *     summary: Get monthly statistics for dashboard
+ *     tags: [Reports]
+ *     responses:
+ *       200:
+ *         description: Monthly statistics
+ */
+router.get('/stats/monthly', getMonthlyStats);
 
 /**
  * @swagger

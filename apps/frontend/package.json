@@ -14,6 +14,9 @@
     },
     "dependencies": {
         "@citizenfix/types": "*",
+        "@tensorflow-models/coco-ssd": "^2.2.3",
+        "@tensorflow-models/mobilenet": "^2.1.1",
+        "@tensorflow/tfjs": "^4.22.0",
         "axios": "^1.6.2",
         "clsx": "^2.0.0",
         "framer-motion": "^10.16.16",
@@ -24,7 +27,11 @@
         "react-dropzone": "^14.2.3",
         "react-hot-toast": "^2.4.1",
         "swr": "^2.2.4",
-        "tailwind-merge": "^2.2.0"
+        "tailwind-merge": "^2.2.0",
+        "sonner": "^1.4.0",
+        "recharts": "^2.10.3",
+        "react-map-gl": "^7.1.7",
+        "mapbox-gl": "^3.1.2"
     },
     "devDependencies": {
         "@types/node": "^20.10.0",

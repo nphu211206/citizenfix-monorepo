@@ -27,6 +27,21 @@ import { Layout, AnimatedButton, ReportCard } from '@/components';
 import useSWR from 'swr';
 import { fetcher, reportsApi } from '@/lib/api';
 import { formatNumber } from '@/lib/utils';
+import {
+    LiveCityMap,
+    CitizenHeroCard,
+    CityImpactDashboard,
+    VoiceAIReporter,
+    ARPreview,
+    QuickEmergencyReporter,
+} from '@/components/citizen';
+import {
+    GlowingOrbs,
+    AnimatedGradientText,
+    MagneticButton,
+    FloatingElements,
+    ScrollReveal,
+} from '@/components/effects';
 
 // =============================================================================
 // MOCK DATA FOR DEMO
@@ -104,34 +119,48 @@ const features = [
 // =============================================================================
 
 export default function HomePage() {
+    // Fetch real reports from API  
+    const { data: reportsData } = useSWR('/api/reports?limit=6', async () => {
+        try {
+            const res = await reportsApi.getAll({ limit: 6 });
+            // API returns reports directly in data array
+            const reports = res.data?.data || [];
+            return reports.map((r: any) => ({
+                id: r.id,
+                reportNumber: r.reportNumber,
+                title: r.title,
+                description: r.description,
+                category: r.category,
+                location: r.location,
+                status: r.status,
+                priority: r.priority,
+                stats: r.stats,
+                primaryPhoto: r.primaryPhoto,
+                createdAt: r.createdAt,
+            }));
+        } catch (err) {
+            console.error('Failed to fetch reports:', err);
+            return mockRecentReports; // Fallback to mock data if API fails
+        }
+    });
+
+    const recentReports = reportsData && reportsData.length > 0 ? reportsData : mockRecentReports;
+
     return (
         <Layout noPadding fullWidth>
-            {/* Hero Section */}
-            <section className="relative overflow-hidden">
-                {/* Background */}
-                <div className="absolute inset-0 bg-gradient-to-br from-primary-50 via-white to-accent-50 dark:from-surface-950 dark:via-surface-900 dark:to-surface-950" />
+            {/* Hero Section - ULTRA PRO MASTER */}
+            <section className="relative overflow-hidden min-h-[90vh] flex items-center">
+                {/* Premium Background with Aurora Effect */}
+                <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-blue-50/30 to-purple-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-purple-950/30" />
 
-                {/* Animated Blobs */}
-                <div className="absolute inset-0 overflow-hidden">
-                    <motion.div
-                        className="absolute w-[500px] h-[500px] rounded-full bg-primary-400/20 blur-3xl"
-                        animate={{
-                            x: [0, 100, 0],
-                            y: [0, -50, 0],
-                        }}
-                        transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-                        style={{ top: '-20%', left: '10%' }}
-                    />
-                    <motion.div
-                        className="absolute w-[400px] h-[400px] rounded-full bg-accent-400/20 blur-3xl"
-                        animate={{
-                            x: [0, -80, 0],
-                            y: [0, 60, 0],
-                        }}
-                        transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
-                        style={{ top: '30%', right: '10%' }}
-                    />
-                </div>
+                {/* Glowing Orbs Background */}
+                <GlowingOrbs variant="default" />
+
+                {/* Floating Decorative Elements */}
+                <FloatingElements variant="shapes" count={8} />
+
+                {/* Subtle Grid Pattern */}
+                <div className="absolute inset-0 bg-[linear-gradient(rgba(14,165,233,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(14,165,233,0.03)_1px,transparent_1px)] bg-[size:50px_50px] dark:bg-[linear-gradient(rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.02)_1px,transparent_1px)]" />
 
                 <div className="relative container-app py-20 md:py-32 lg:py-40">
                     <div className="max-w-4xl mx-auto text-center">
@@ -146,52 +175,69 @@ export default function HomePage() {
                             Nền tảng civic-tech hàng đầu Việt Nam
                         </motion.div>
 
-                        {/* Main Heading */}
+                        {/* Main Heading with Animated Gradient */}
                         <motion.h1
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.2 }}
-                            className="text-5xl md:text-6xl lg:text-7xl font-display font-bold mb-6"
+                            initial={{ opacity: 0, y: 30, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{ delay: 0.2, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                            className="text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-display font-bold mb-8"
                         >
                             <span className="text-surface-900 dark:text-white">Cùng nhau </span>
-                            <span className="gradient-text-hero">xây dựng</span>
+                            <AnimatedGradientText
+                                gradient="primary"
+                                as="span"
+                                className="inline"
+                            >
+                                xây dựng
+                            </AnimatedGradientText>
                             <br />
-                            <span className="text-surface-900 dark:text-white">thành phố tốt đẹp hơn</span>
+                            <motion.span
+                                className="text-surface-900 dark:text-white inline-block"
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ delay: 0.5, duration: 0.5 }}
+                            >
+                                thành phố tốt đẹp hơn
+                            </motion.span>
                         </motion.h1>
 
-                        {/* Description */}
+                        {/* Description with Fade Effect */}
                         <motion.p
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.3 }}
-                            className="text-lg md:text-xl text-surface-600 dark:text-surface-300 mb-10 max-w-2xl mx-auto"
+                            transition={{ delay: 0.4, duration: 0.5 }}
+                            className="text-lg md:text-xl lg:text-2xl text-surface-600 dark:text-surface-300 mb-12 max-w-3xl mx-auto leading-relaxed"
                         >
                             Báo cáo sự cố hạ tầng đô thị chỉ trong vài giây. Theo dõi tiến độ xử lý
-                            minh bạch. Kết nối người dân và chính quyền.
+                            <span className="text-primary-600 dark:text-primary-400 font-medium"> minh bạch</span>.
+                            Kết nối người dân và chính quyền.
                         </motion.p>
 
-                        {/* CTA Buttons */}
+                        {/* CTA Buttons with Magnetic Effect */}
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.4 }}
-                            className="flex flex-col sm:flex-row items-center justify-center gap-4"
+                            transition={{ delay: 0.5, duration: 0.5 }}
+                            className="flex flex-col sm:flex-row items-center justify-center gap-5"
                         >
                             <Link href="/reports/create">
-                                <AnimatedButton
+                                <MagneticButton
                                     variant="primary"
                                     size="xl"
-                                    icon={<ArrowRight className="w-5 h-5" />}
-                                    iconPosition="right"
-                                    glow
+                                    glowOnHover
                                 >
                                     Báo cáo sự cố ngay
-                                </AnimatedButton>
+                                    <ArrowRight className="w-5 h-5 ml-2" />
+                                </MagneticButton>
                             </Link>
                             <Link href="/reports">
-                                <AnimatedButton variant="secondary" size="xl">
+                                <MagneticButton
+                                    variant="outline"
+                                    size="xl"
+                                    magneticStrength={0.2}
+                                >
                                     Xem các báo cáo
-                                </AnimatedButton>
+                                </MagneticButton>
                             </Link>
                         </motion.div>
 
@@ -215,6 +261,60 @@ export default function HomePage() {
                                 Bảo mật thông tin
                             </span>
                         </motion.div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Workflow Logic Section - Addressing "How it works?" */}
+            <section className="section bg-white dark:bg-surface-900">
+                <div className="container-app">
+                    <div className="text-center mb-16">
+                        <motion.h2
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            className="text-3xl md:text-4xl font-display font-bold text-surface-900 dark:text-white mb-4"
+                        >
+                            Quy trình <span className="gradient-text">Xử lý sự cố</span>
+                        </motion.h2>
+                        <p className="text-lg text-surface-600 dark:text-surface-300 max-w-2xl mx-auto">
+                            Quy trình khép kín kết nối trực tiếp Người dân - Chính quyền/Đơn vị thi công - Cộng đồng giám sát
+                        </p>
+                    </div>
+
+                    <div className="relative">
+                        {/* Connecting Line (Desktop) */}
+                        <div className="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-gradient-to-r from-primary-200 via-accent-200 to-success-200 -translate-y-1/2 -z-10" />
+
+                        <div className="grid md:grid-cols-4 gap-8">
+                            {[
+                                { step: '01', title: 'Gửi Báo Cáo', desc: 'Người dân chụp ảnh, định vị và gửi phản ánh qua ứng dụng.', icon: Zap, color: 'primary' },
+                                { step: '02', title: 'Tiếp Nhận', desc: 'Hệ thống tự động phân loại và chuyển đến cơ quan phụ trách.', icon: Shield, color: 'secondary' },
+                                { step: '03', title: 'Xử Lý', desc: 'Đơn vị thi công khắc phục sự cố và cập nhật tiến độ.', icon: TrendingUp, color: 'accent' },
+                                { step: '04', title: 'Hoàn Thành', desc: 'Người dân đánh giá kết quả. Sự cố được đóng lại.', icon: CheckCircle2, color: 'success' }
+                            ].map((item, index) => {
+                                const Icon = item.icon;
+                                return (
+                                    <motion.div
+                                        key={item.step}
+                                        initial={{ opacity: 0, y: 20 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true }}
+                                        transition={{ delay: index * 0.2 }}
+                                        className="relative bg-white dark:bg-surface-800 p-6 rounded-2xl border border-surface-100 dark:border-surface-700 shadow-lg text-center group hover:-translate-y-2 transition-transform duration-300"
+                                    >
+                                        <div className={`w-16 h-16 mx-auto rounded-full bg-${item.color}-100 dark:bg-${item.color}-900/30 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-inner`}>
+                                            <Icon className={`w-8 h-8 text-${item.color}-600 dark:text-${item.color}-400`} />
+                                        </div>
+                                        <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-surface-900 text-white text-xs font-bold px-3 py-1 rounded-full border-4 border-white dark:border-surface-800">
+                                            BƯỚC {item.step}
+                                        </div>
+                                        <h3 className="text-xl font-bold mb-2 text-surface-900 dark:text-white">{item.title}</h3>
+                                        <p className="text-sm text-surface-500 dark:text-surface-400">{item.desc}</p>
+                                    </motion.div>
+                                );
+                            })}
+                        </div>
                     </div>
                 </div>
             </section>
@@ -337,12 +437,96 @@ export default function HomePage() {
                     </div>
 
                     <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {mockRecentReports.map((report, index) => (
+                        {recentReports.map((report: any, index: number) => (
                             <ReportCard key={report.id} report={report} index={index} />
                         ))}
                     </div>
                 </div>
             </section>
+
+            {/* ULTRA PRO Innovation Section */}
+            <section className="section bg-gradient-to-br from-slate-900 via-purple-900/50 to-slate-900">
+                <div className="container-app">
+                    <div className="text-center mb-16">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-500/20 text-purple-300 text-sm font-medium mb-4"
+                        >
+                            ✨ ULTRA PRO Features
+                        </motion.div>
+                        <motion.h2
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            className="text-3xl md:text-4xl font-display font-bold text-white mb-4"
+                        >
+                            Công Nghệ <span className="bg-gradient-to-r from-violet-400 to-purple-400 bg-clip-text text-transparent">Thông Minh</span>
+                        </motion.h2>
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: 0.1 }}
+                            className="text-lg text-white/60 max-w-2xl mx-auto"
+                        >
+                            Trải nghiệm báo cáo sự cố với công nghệ AI tiên tiến và bản đồ thời gian thực
+                        </motion.p>
+                    </div>
+
+                    {/* Live City Map */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 40 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="mb-12"
+                    >
+                        <LiveCityMap />
+                    </motion.div>
+
+                    {/* Features Grid */}
+                    <div className="grid lg:grid-cols-3 gap-8 mb-12">
+                        <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: 0.1 }}
+                        >
+                            <CitizenHeroCard />
+                        </motion.div>
+                        <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: 0.2 }}
+                        >
+                            <CityImpactDashboard />
+                        </motion.div>
+                        <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: 0.3 }}
+                        >
+                            <ARPreview />
+                        </motion.div>
+                    </div>
+
+                    {/* Voice AI Reporter */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 40 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="max-w-2xl mx-auto"
+                    >
+                        <VoiceAIReporter />
+                    </motion.div>
+                </div>
+            </section>
+
+            {/* Quick Emergency Button - Always Visible */}
+            <QuickEmergencyReporter />
 
             {/* CTA Section */}
             <section className="py-20 md:py-32 relative overflow-hidden">
@@ -385,6 +569,6 @@ export default function HomePage() {
                     </div>
                 </div>
             </section>
-        </Layout>
+        </Layout >
     );
 }

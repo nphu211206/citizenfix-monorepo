@@ -4,7 +4,7 @@
  * Main layout wrapper with Header, Footer, and animated page transitions
  * 
  * Author: CitizenFix Team
- * Version: 1.0.0
+ * Version: 2.0.0
  *****************************************************************************/
 
 'use client';
@@ -12,6 +12,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import Header from './Header';
+import Chatbot from './Chatbot';
+import EmergencySOSButton from './EmergencySOSButton';
 import { cn } from '@/lib/utils';
 import { Toaster } from 'react-hot-toast';
 
@@ -83,6 +85,12 @@ export default function Layout({
                     {children}
                 </motion.div>
             </main>
+
+            {/* Emergency SOS Button */}
+            <EmergencySOSButton />
+
+            {/* Chatbot */}
+            <Chatbot />
 
             {/* Footer */}
             <footer className="border-t border-surface-100 dark:border-surface-800 bg-white/50 dark:bg-surface-900/50 backdrop-blur-xl">

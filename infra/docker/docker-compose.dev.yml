@@ -30,7 +30,7 @@ services:
       # Accept Microsoft EULA
       ACCEPT_EULA: "Y"
       # SA Password - CHANGE IN PRODUCTION!
-      MSSQL_SA_PASSWORD: "Nphu211206@"
+      MSSQL_SA_PASSWORD: "YourStrong!Passw0rd"
       # Set to Developer edition for full features in dev
       MSSQL_PID: "Developer"
       # Memory limit (optional, good for dev machines)
@@ -42,20 +42,18 @@ services:
     
     # Port Mapping
     ports:
-      - "1433:1433"
+      - "14330:1433"
     
     # Volume for data persistence
     volumes:
       - mssql-data:/var/opt/mssql
-      - mssql-log:/var/opt/mssql/log
-      - mssql-secrets:/var/opt/mssql/secrets
     
     # Restart Policy
     restart: unless-stopped
     
     # Health Check - verify SQL Server is ready to accept connections
     healthcheck:
-      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "Nphu211206@" -Q "SELECT 1" -C -b
+      test: /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "YourStrong!Passw0rd" -Q "SELECT 1" -C -b
       interval: 15s
       timeout: 10s
       retries: 10
@@ -80,12 +78,6 @@ services:
 volumes:
   mssql-data:
     name: citizenfix_mssql_data
-    driver: local
-  mssql-log:
-    name: citizenfix_mssql_log
-    driver: local
-  mssql-secrets:
-    name: citizenfix_mssql_secrets
     driver: local
 
 #===============================================================================

@@ -27,6 +27,12 @@ import useSWR from 'swr';
 import { Layout, AnimatedButton, ReportCard } from '@/components';
 import { fetcher, reportsApi, categoriesApi } from '@/lib/api';
 import { cn, STATUS_CONFIG, PRIORITY_CONFIG, debounce } from '@/lib/utils';
+import {
+    GlowingOrbs,
+    GlassCard,
+    AnimatedGradientText,
+    MagneticButton,
+} from '@/components/effects';
 
 // =============================================================================
 // COMPONENT
@@ -83,129 +89,165 @@ export default function ReportsListPage() {
 
     return (
         <Layout>
-            <div className="space-y-8">
-                {/* Header */}
+            {/* Background Effects */}
+            <div className="fixed inset-0 -z-10">
+                <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-cyan-50/30 to-blue-50/20 dark:from-slate-950 dark:via-slate-900 dark:to-blue-950/20" />
+                <GlowingOrbs variant="subtle" />
+            </div>
+
+            <div className="space-y-8 relative">
+                {/* Ultra Pro Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <motion.div
-                        initial={{ opacity: 0, x: -20 }}
+                        initial={{ opacity: 0, x: -30 }}
                         animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                     >
-                        <h1 className="text-3xl md:text-4xl font-display font-bold text-surface-900 dark:text-white mb-2">
-                            Danh sách báo cáo
-                        </h1>
-                        <p className="text-surface-600 dark:text-surface-400">
-                            {pagination.total} báo cáo được tìm thấy
+                        <div className="flex items-center gap-3 mb-2">
+                            <motion.div
+                                className="p-3 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-500 to-purple-500 shadow-lg shadow-blue-500/30"
+                                whileHover={{ scale: 1.05, rotate: 5 }}
+                            >
+                                <Search className="w-7 h-7 text-white" />
+                            </motion.div>
+                            <h1 className="text-3xl md:text-4xl lg:text-5xl font-display font-bold">
+                                <AnimatedGradientText gradient="ocean" as="span">
+                                    Danh sách báo cáo
+                                </AnimatedGradientText>
+                            </h1>
+                        </div>
+                        <p className="text-surface-600 dark:text-surface-400 text-lg ml-16">
+                            <motion.span
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                className="inline-flex items-center gap-2"
+                            >
+                                <span className="text-2xl font-bold text-primary-600 dark:text-primary-400">
+                                    {pagination.total}
+                                </span>
+                                báo cáo được tìm thấy
+                            </motion.span>
                         </p>
                     </motion.div>
 
                     <motion.div
-                        initial={{ opacity: 0, x: 20 }}
+                        initial={{ opacity: 0, x: 30 }}
                         animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                     >
                         <Link href="/reports/create">
-                            <AnimatedButton variant="primary" icon={<Plus className="w-5 h-5" />}>
+                            <MagneticButton variant="primary" size="lg" glowOnHover>
+                                <Plus className="w-5 h-5" />
                                 Tạo báo cáo
-                            </AnimatedButton>
+                            </MagneticButton>
                         </Link>
                     </motion.div>
                 </div>
 
-                {/* Search & Filters */}
+                {/* Search & Filters - Premium Glass */}
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.1 }}
-                    className="card p-4 md:p-6"
                 >
-                    <div className="flex flex-col md:flex-row gap-4">
-                        {/* Search */}
-                        <div className="flex-1 relative">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-surface-400" />
-                            <input
-                                type="text"
-                                placeholder="Tìm kiếm báo cáo..."
-                                defaultValue={filters.search}
-                                onChange={(e) => handleSearch(e.target.value)}
-                                className="input pl-12"
-                            />
+                    <GlassCard glowColor="cyan" tilt={false} className="p-4 md:p-6">
+                        <div className="flex flex-col md:flex-row gap-4">
+                            {/* Search with Glow Effect */}
+                            <div className="flex-1 relative group">
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-surface-400 group-focus-within:text-primary-500 transition-colors" />
+                                <input
+                                    type="text"
+                                    placeholder="Tìm kiếm báo cáo..."
+                                    defaultValue={filters.search}
+                                    onChange={(e) => handleSearch(e.target.value)}
+                                    className="w-full pl-12 pr-4 py-3 rounded-xl bg-white/50 dark:bg-slate-800/50 border border-surface-200/50 dark:border-surface-700/50 text-surface-900 dark:text-white placeholder:text-surface-400 focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500/50 transition-all backdrop-blur-sm"
+                                />
+                            </div>
+
+                            {/* Filter Toggle with Animation */}
+                            <motion.button
+                                className={cn(
+                                    "inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold transition-all",
+                                    showFilters
+                                        ? "bg-gradient-to-r from-primary-500 to-purple-500 text-white shadow-lg shadow-primary-500/30"
+                                        : "bg-white/50 dark:bg-slate-800/50 text-surface-700 dark:text-surface-300 border border-surface-200/50 dark:border-surface-700/50"
+                                )}
+                                onClick={() => setShowFilters(!showFilters)}
+                                whileHover={{ scale: 1.02 }}
+                                whileTap={{ scale: 0.98 }}
+                            >
+                                <SlidersHorizontal className="w-5 h-5" />
+                                Bộ lọc
+                            </motion.button>
                         </div>
 
-                        {/* Filter Toggle */}
-                        <AnimatedButton
-                            variant={showFilters ? 'primary' : 'secondary'}
-                            icon={<SlidersHorizontal className="w-5 h-5" />}
-                            onClick={() => setShowFilters(!showFilters)}
-                        >
-                            Bộ lọc
-                        </AnimatedButton>
-                    </div>
+                        {/* Filter Panel */}
+                        {showFilters && (
+                            <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                className="grid md:grid-cols-3 gap-4 mt-4 pt-4 border-t border-surface-100 dark:border-surface-700"
+                            >
+                                {/* Status Filter */}
+                                <div>
+                                    <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
+                                        Trạng thái
+                                    </label>
+                                    <select
+                                        value={filters.status}
+                                        onChange={(e) => handleFilterChange('status', e.target.value)}
+                                        className="input"
+                                    >
+                                        <option value="">Tất cả</option>
+                                        {Object.entries(STATUS_CONFIG).map(([key, config]) => (
+                                            <option key={key} value={key}>
+                                                {config.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
 
-                    {/* Filter Panel */}
-                    {showFilters && (
-                        <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: 'auto' }}
-                            exit={{ opacity: 0, height: 0 }}
-                            className="grid md:grid-cols-3 gap-4 mt-4 pt-4 border-t border-surface-100 dark:border-surface-700"
-                        >
-                            {/* Status Filter */}
-                            <div>
-                                <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
-                                    Trạng thái
-                                </label>
-                                <select
-                                    value={filters.status}
-                                    onChange={(e) => handleFilterChange('status', e.target.value)}
-                                    className="input"
-                                >
-                                    <option value="">Tất cả</option>
-                                    {Object.entries(STATUS_CONFIG).map(([key, config]) => (
-                                        <option key={key} value={key}>
-                                            {config.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                                {/* Priority Filter */}
+                                <div>
+                                    <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
+                                        Mức độ ưu tiên
+                                    </label>
+                                    <select
+                                        value={filters.priority}
+                                        onChange={(e) => handleFilterChange('priority', e.target.value)}
+                                        className="input"
+                                    >
+                                        <option value="">Tất cả</option>
+                                        {Object.entries(PRIORITY_CONFIG).map(([key, config]) => (
+                                            <option key={key} value={key}>
+                                                {config.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
 
-                            {/* Priority Filter */}
-                            <div>
-                                <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
-                                    Mức độ ưu tiên
-                                </label>
-                                <select
-                                    value={filters.priority}
-                                    onChange={(e) => handleFilterChange('priority', e.target.value)}
-                                    className="input"
-                                >
-                                    <option value="">Tất cả</option>
-                                    {Object.entries(PRIORITY_CONFIG).map(([key, config]) => (
-                                        <option key={key} value={key}>
-                                            {config.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-
-                            {/* Category Filter */}
-                            <div>
-                                <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
-                                    Danh mục
-                                </label>
-                                <select
-                                    value={filters.categoryId}
-                                    onChange={(e) => handleFilterChange('categoryId', e.target.value)}
-                                    className="input"
-                                >
-                                    <option value="">Tất cả</option>
-                                    {categories.map((cat: any) => (
-                                        <option key={cat.id} value={cat.id}>
-                                            {cat.name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        </motion.div>
-                    )}
+                                {/* Category Filter */}
+                                <div>
+                                    <label className="block text-sm font-medium text-surface-700 dark:text-surface-300 mb-2">
+                                        Danh mục
+                                    </label>
+                                    <select
+                                        value={filters.categoryId}
+                                        onChange={(e) => handleFilterChange('categoryId', e.target.value)}
+                                        className="input"
+                                    >
+                                        <option value="">Tất cả</option>
+                                        {categories.map((cat: any) => (
+                                            <option key={cat.id} value={cat.id}>
+                                                {cat.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </motion.div>
+                        )}
+                    </GlassCard>
                 </motion.div>
 
                 {/* Reports Grid */}

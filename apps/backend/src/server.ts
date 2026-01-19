@@ -152,10 +152,10 @@ app.use(
     })
 );
 
-// Rate limiting
+// Rate limiting - disabled in development for easier testing
 const limiter = rateLimit({
     windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '900000', 10), // 15 minutes
-    max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '100', 10),
+    max: NODE_ENV === 'development' ? 10000 : parseInt(process.env.RATE_LIMIT_MAX_REQUESTS || '1000', 10),
     message: {
         success: false,
         error: {
@@ -165,6 +165,7 @@ const limiter = rateLimit({
     },
     standardHeaders: true,
     legacyHeaders: false,
+    skip: () => NODE_ENV === 'development', // Skip rate limiting in development
 });
 app.use(limiter);
 

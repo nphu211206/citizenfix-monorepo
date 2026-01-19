@@ -67,31 +67,42 @@ export default function ReportCard({ report, index = 0, className }: ReportCardP
     const statusConfig = STATUS_CONFIG[report.status] || STATUS_CONFIG.pending;
     const priorityConfig = PRIORITY_CONFIG[report.priority] || PRIORITY_CONFIG.medium;
 
+    const [formattedTime, setFormattedTime] = React.useState<string>('');
+
+    React.useEffect(() => {
+        setFormattedTime(formatRelativeTime(report.createdAt));
+    }, [report.createdAt]);
+
     const locationText = [report.location.ward, report.location.district, report.location.city]
         .filter(Boolean)
         .join(', ');
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 30, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{
-                delay: index * 0.1,
-                type: 'spring',
-                stiffness: 100,
+                delay: index * 0.08,
+                duration: 0.5,
+                ease: [0.22, 1, 0.36, 1],
             }}
-            whileHover={{ y: -4 }}
+            whileHover={{ y: -8, scale: 1.02 }}
             className={cn('group', className)}
         >
             <Link href={`/reports/${report.id}`}>
                 <article className={cn(
                     'relative overflow-hidden',
-                    'bg-white dark:bg-surface-800',
+                    'bg-white/80 dark:bg-slate-900/80',
+                    'backdrop-blur-xl',
                     'rounded-2xl',
-                    'border border-surface-100 dark:border-surface-700',
-                    'shadow-soft hover:shadow-soft-lg',
-                    'transition-all duration-300',
-                    'hover:border-primary-200 dark:hover:border-primary-700'
+                    'border border-white/20 dark:border-slate-700/50',
+                    'shadow-lg hover:shadow-2xl',
+                    'transition-all duration-500',
+                    'hover:border-primary-300/50 dark:hover:border-primary-600/50',
+                    // Animated gradient border effect
+                    'before:absolute before:inset-0 before:rounded-2xl before:p-[1px]',
+                    'before:bg-gradient-to-r before:from-transparent before:via-primary-500/20 before:to-transparent',
+                    'before:opacity-0 hover:before:opacity-100 before:transition-opacity before:duration-500'
                 )}>
                     {/* Image */}
                     <div className="relative aspect-[16/9] overflow-hidden bg-surface-100 dark:bg-surface-700">
@@ -187,7 +198,7 @@ export default function ReportCard({ report, index = 0, className }: ReportCardP
                             {/* Time */}
                             <div className="flex items-center gap-1 text-sm text-surface-400">
                                 <Clock className="w-4 h-4" />
-                                <span>{formatRelativeTime(report.createdAt)}</span>
+                                <span>{formattedTime}</span>
                             </div>
                         </div>
                     </div>

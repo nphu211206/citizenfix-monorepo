@@ -12,9 +12,21 @@ import Head from 'next/head';
 import { AnimatePresence } from 'framer-motion';
 import '@/styles/globals.css';
 
+import { Toaster } from 'react-hot-toast';
+
+import { SWRConfig } from 'swr';
+
 export default function App({ Component, pageProps, router }: AppProps) {
     return (
-        <>
+        <SWRConfig value={{
+            revalidateOnFocus: false,
+            shouldRetryOnError: false,
+            onError: (error) => {
+                if (error.status !== 401) {
+                    // console.error('SWR Error:', error);
+                }
+            }
+        }}>
             <Head>
                 {/* Primary Meta Tags */}
                 <title>CitizenFix - Báo cáo sự cố hạ tầng đô thị</title>
@@ -54,6 +66,7 @@ export default function App({ Component, pageProps, router }: AppProps) {
             <AnimatePresence mode="wait" initial={false}>
                 <Component {...pageProps} key={router.asPath} />
             </AnimatePresence>
-        </>
+            <Toaster position="top-right" />
+        </SWRConfig>
     );
 }

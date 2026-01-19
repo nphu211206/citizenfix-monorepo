@@ -78,9 +78,11 @@ export function formatFileSize(bytes: number): string {
 
 /**
  * Format number with thousand separators
+ * Uses consistent formatting to avoid hydration mismatches
  */
 export function formatNumber(num: number): string {
-    return num.toLocaleString('vi-VN');
+    // Use a consistent, locale-independent formatting to avoid hydration errors
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 }
 
 // =============================================================================

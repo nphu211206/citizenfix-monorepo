@@ -1,10 +1,14 @@
 /******************************************************************************
  * CitizenFix Frontend - Header Component
  * 
- * Responsive navigation header with glassmorphism and animations
+ * Responsive navigation header with:
+ * - Auth state (Login/Register buttons OR User menu)
+ * - Glassmorphism and animations
+ * - Dark mode toggle
+ * - Mobile responsive menu
  * 
  * Author: CitizenFix Team
- * Version: 1.0.0
+ * Version: 2.0.0
  *****************************************************************************/
 
 'use client';
@@ -21,7 +25,15 @@ import {
     BarChart3,
     Home,
     Sun,
-    Moon
+    Moon,
+    User,
+    LogIn,
+    UserPlus,
+    LogOut,
+    Settings,
+    Shield,
+    Building2,
+    ChevronDown
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import AnimatedButton from './AnimatedButton';
@@ -37,6 +49,18 @@ const navItems = [
 ];
 
 // =============================================================================
+// USER TYPE
+// =============================================================================
+
+interface UserData {
+    id: string;
+    email: string;
+    fullName: string;
+    role: 'citizen' | 'staff' | 'admin';
+    organizationCode?: string;
+}
+
+// =============================================================================
 // COMPONENT
 // =============================================================================
 
@@ -44,7 +68,21 @@ export default function Header() {
     const router = useRouter();
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+    const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
     const [isDark, setIsDark] = useState(false);
+    const [user, setUser] = useState<UserData | null>(null);
+
+    // Load user from localStorage
+    useEffect(() => {
+        const storedUser = localStorage.getItem('user');
+        if (storedUser) {
+            try {
+                setUser(JSON.parse(storedUser));
+            } catch {
+                setUser(null);
+            }
+        }
+    }, []);
 
     // Handle scroll effect
     useEffect(() => {
@@ -71,10 +109,31 @@ export default function Header() {
         localStorage.setItem('theme', newDark ? 'dark' : 'light');
     };
 
-    // Close mobile menu on route change
+    const handleLogout = () => {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('user');
+        setUser(null);
+        setIsUserMenuOpen(false);
+        router.push('/');
+    };
+
+    // Close menus on route change
     useEffect(() => {
         setIsMobileMenuOpen(false);
+        setIsUserMenuOpen(false);
     }, [router.pathname]);
+
+    const getRoleInfo = (role: string) => {
+        switch (role) {
+            case 'admin':
+                return { label: 'Quản trị viên', icon: Shield, color: 'text-warning-500', href: '/admin' };
+            case 'staff':
+                return { label: 'Đơn vị xử lý', icon: Building2, color: 'text-accent-500', href: '/agency' };
+            default:
+                return { label: 'Công dân', icon: User, color: 'text-primary-500', href: '/profile' };
+        }
+    };
 
     return (
         <>
@@ -94,14 +153,12 @@ export default function Header() {
                     <nav className="flex items-center justify-between h-16 md:h-20">
                         {/* Logo */}
                         <Link href="/" className="flex items-center gap-3 group">
-                            {/* Logo Icon */}
                             <motion.div
                                 className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center shadow-lg shadow-primary-500/30"
                                 whileHover={{ scale: 1.05, rotate: 5 }}
                                 whileTap={{ scale: 0.95 }}
                             >
                                 <span className="text-white font-bold text-lg">CF</span>
-                                {/* Animated ring */}
                                 <motion.div
                                     className="absolute inset-0 rounded-xl border-2 border-primary-400"
                                     animate={{ scale: [1, 1.2, 1], opacity: [1, 0, 1] }}
@@ -109,7 +166,6 @@ export default function Header() {
                                 />
                             </motion.div>
 
-                            {/* Logo Text */}
                             <div className="hidden sm:block">
                                 <span className="text-xl font-display font-bold gradient-text">
                                     CitizenFix
@@ -144,7 +200,6 @@ export default function Header() {
                                         <Icon className="w-4 h-4" />
                                         {item.label}
 
-                                        {/* Active indicator */}
                                         {isActive && (
                                             <motion.div
                                                 className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary-500"
@@ -173,6 +228,100 @@ export default function Header() {
                             >
                                 {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                             </motion.button>
+
+                            {/* Auth Buttons or User Menu */}
+                            {user ? (
+                                <div className="relative hidden sm:block">
+                                    <motion.button
+                                        onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                                        className="flex items-center gap-2 p-2 pr-3 rounded-xl bg-surface-100 dark:bg-surface-800 hover:bg-surface-200 dark:hover:bg-surface-700 transition-colors"
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.98 }}
+                                    >
+                                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white font-bold text-sm">
+                                            {user.fullName?.charAt(0) || 'U'}
+                                        </div>
+                                        <span className="text-sm font-medium text-surface-700 dark:text-surface-200 max-w-[100px] truncate">
+                                            {user.fullName?.split(' ').pop()}
+                                        </span>
+                                        <ChevronDown className={cn(
+                                            "w-4 h-4 text-surface-500 transition-transform",
+                                            isUserMenuOpen && "rotate-180"
+                                        )} />
+                                    </motion.button>
+
+                                    {/* User Dropdown */}
+                                    <AnimatePresence>
+                                        {isUserMenuOpen && (
+                                            <motion.div
+                                                initial={{ opacity: 0, y: 10, scale: 0.95 }}
+                                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                                                className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-surface-900 rounded-2xl shadow-xl border border-surface-200 dark:border-surface-700 overflow-hidden"
+                                            >
+                                                {/* User Info */}
+                                                <div className="p-4 border-b border-surface-100 dark:border-surface-800">
+                                                    <div className="font-semibold text-surface-900 dark:text-white">
+                                                        {user.fullName}
+                                                    </div>
+                                                    <div className="text-xs text-surface-500">{user.email}</div>
+                                                    <div className={cn(
+                                                        "text-xs font-medium mt-1",
+                                                        getRoleInfo(user.role).color
+                                                    )}>
+                                                        {getRoleInfo(user.role).label}
+                                                    </div>
+                                                </div>
+
+                                                {/* Menu Items */}
+                                                <div className="p-2">
+                                                    {user.role !== 'citizen' && (
+                                                        <Link
+                                                            href={getRoleInfo(user.role).href}
+                                                            className="flex items-center gap-3 px-3 py-2 rounded-xl text-surface-600 dark:text-surface-300 hover:bg-surface-50 dark:hover:bg-surface-800"
+                                                        >
+                                                            {React.createElement(getRoleInfo(user.role).icon, { className: "w-4 h-4" })}
+                                                            Dashboard
+                                                        </Link>
+                                                    )}
+                                                    <Link
+                                                        href="/profile"
+                                                        className="flex items-center gap-3 px-3 py-2 rounded-xl text-surface-600 dark:text-surface-300 hover:bg-surface-50 dark:hover:bg-surface-800"
+                                                    >
+                                                        <Settings className="w-4 h-4" />
+                                                        Cài đặt tài khoản
+                                                    </Link>
+                                                    <button
+                                                        onClick={handleLogout}
+                                                        className="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-900/20"
+                                                    >
+                                                        <LogOut className="w-4 h-4" />
+                                                        Đăng xuất
+                                                    </button>
+                                                </div>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+                                </div>
+                            ) : (
+                                <div className="hidden sm:flex items-center gap-2">
+                                    <Link href="/login">
+                                        <motion.button
+                                            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-surface-600 dark:text-surface-300 hover:bg-surface-100 dark:hover:bg-surface-800 transition-colors"
+                                            whileHover={{ scale: 1.02 }}
+                                            whileTap={{ scale: 0.98 }}
+                                        >
+                                            <LogIn className="w-4 h-4" />
+                                            Đăng nhập
+                                        </motion.button>
+                                    </Link>
+                                    <Link href="/register">
+                                        <AnimatedButton variant="secondary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
+                                            Đăng ký
+                                        </AnimatedButton>
+                                    </Link>
+                                </div>
+                            )}
 
                             {/* Create Report Button */}
                             <div className="hidden sm:block">
@@ -256,6 +405,22 @@ export default function Header() {
                                     })}
                                 </div>
 
+                                {/* Mobile Auth Buttons */}
+                                {!user && (
+                                    <div className="mt-4 pt-4 border-t border-surface-100 dark:border-surface-800 flex gap-2">
+                                        <Link href="/login" className="flex-1">
+                                            <AnimatedButton variant="outline" size="md" fullWidth icon={<LogIn className="w-4 h-4" />}>
+                                                Đăng nhập
+                                            </AnimatedButton>
+                                        </Link>
+                                        <Link href="/register" className="flex-1">
+                                            <AnimatedButton variant="secondary" size="md" fullWidth icon={<UserPlus className="w-4 h-4" />}>
+                                                Đăng ký
+                                            </AnimatedButton>
+                                        </Link>
+                                    </div>
+                                )}
+
                                 {/* Mobile Create Button */}
                                 <div className="mt-4 pt-4 border-t border-surface-100 dark:border-surface-800">
                                     <Link href="/reports/create">
@@ -269,6 +434,28 @@ export default function Header() {
                                         </AnimatedButton>
                                     </Link>
                                 </div>
+
+                                {/* Mobile User Info */}
+                                {user && (
+                                    <div className="mt-4 pt-4 border-t border-surface-100 dark:border-surface-800">
+                                        <div className="flex items-center gap-3 px-4 py-3">
+                                            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 flex items-center justify-center text-white font-bold">
+                                                {user.fullName?.charAt(0)}
+                                            </div>
+                                            <div>
+                                                <div className="font-medium text-surface-900 dark:text-white">{user.fullName}</div>
+                                                <div className="text-xs text-surface-500">{user.email}</div>
+                                            </div>
+                                        </div>
+                                        <button
+                                            onClick={handleLogout}
+                                            className="w-full flex items-center gap-3 px-4 py-3 text-danger-600"
+                                        >
+                                            <LogOut className="w-5 h-5" />
+                                            Đăng xuất
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                         </motion.div>
                     </>

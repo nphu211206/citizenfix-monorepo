@@ -32,15 +32,13 @@
   },
   "scripts": {
     "========== DEVELOPMENT ==========": "",
-    "dev": "npm run dev --workspaces --if-present",
+    "dev": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\" --kill-others --prefix-colors auto",
     "dev:backend": "npm run dev -w apps/backend",
     "dev:frontend": "npm run dev -w apps/frontend",
-    
     "========== BUILD ==========": "",
     "build": "npm run build --workspaces --if-present",
     "build:backend": "npm run build -w apps/backend",
     "build:frontend": "npm run build -w apps/frontend",
-    
     "========== DATABASE ==========": "",
     "db:up": "docker compose -f infra/docker/docker-compose.dev.yml up -d",
     "db:down": "docker compose -f infra/docker/docker-compose.dev.yml down",
@@ -48,38 +46,35 @@
     "db:reset": "docker compose -f infra/docker/docker-compose.dev.yml down -v && docker compose -f infra/docker/docker-compose.dev.yml up -d",
     "db:migrate": "npm run migrate -w packages/db",
     "db:migrate:create": "npm run migrate:create -w packages/db",
-    
     "========== TESTING ==========": "",
     "test": "npm run test --workspaces --if-present",
     "test:backend": "npm run test -w apps/backend",
     "test:frontend": "npm run test -w apps/frontend",
     "test:e2e": "npm run test:e2e -w apps/frontend",
     "test:coverage": "npm run test:coverage --workspaces --if-present",
-    
     "========== LINTING & FORMATTING ==========": "",
     "lint": "npm run lint --workspaces --if-present",
     "lint:fix": "npm run lint:fix --workspaces --if-present",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css,scss}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css,scss}\"",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    
     "========== UTILITIES ==========": "",
     "clean": "npm run clean --workspaces --if-present && rimraf node_modules",
     "clean:deps": "rimraf node_modules && npm run clean:deps --workspaces --if-present",
     "prepare": "husky install || true",
-    
     "========== SETUP ==========": "",
-    "setup": "npm install && npm run db:up && npm run db:migrate",
+    "setup": "npm install && npm run db:up && npm run db:migrate && npm run db:seed",
     "setup:env": "cp .env.example .env && echo 'Environment file created! Please update .env with your settings.'",
-    
     "========== DOCKER ==========": "",
     "docker:build": "docker compose -f infra/docker/docker-compose.dev.yml build",
     "docker:up": "docker compose -f infra/docker/docker-compose.dev.yml up -d",
     "docker:down": "docker compose -f infra/docker/docker-compose.dev.yml down",
-    "docker:logs": "docker compose -f infra/docker/docker-compose.dev.yml logs -f"
+    "docker:logs": "docker compose -f infra/docker/docker-compose.dev.yml logs -f",
+    "db:seed": "docker cp packages/db/seeds/staff.sql citizenfix_mssql:/tmp/staff.sql && docker exec -u sa citizenfix_mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -P YourStrong!Passw0rd -d citizenfix -C -i /tmp/staff.sql && docker cp packages/db/seeds/sample_reports.sql citizenfix_mssql:/tmp/sample_reports.sql && docker exec -u sa citizenfix_mssql /opt/mssql-tools18/bin/sqlcmd -S localhost -P YourStrong!Passw0rd -d citizenfix -C -i /tmp/sample_reports.sql"
   },
   "devDependencies": {
     "@types/node": "^20.10.0",
+    "concurrently": "^9.2.1",
     "eslint": "^8.55.0",
     "husky": "^8.0.3",
     "lint-staged": "^15.2.0",

@@ -585,7 +585,7 @@ BEGIN
         is_anonymous, is_public, source, created_at, updated_at
     )
     SELECT 
-        ISNULL(i.id, NEWSEQUENTIALID()),
+        ISNULL(i.id, NEWID()),
         'CF-' + CONVERT(CHAR(4), YEAR(GETDATE())) + '-' + 
             RIGHT('000000' + CAST(NEXT VALUE FOR ReportNumberSeq AS NVARCHAR(10)), 6),
         i.title,
@@ -768,15 +768,15 @@ GO
 -- ============================================================================
 -- RECORD THIS MIGRATION
 -- ============================================================================
-IF NOT EXISTS (SELECT * FROM __migrations WHERE migration_name = '001_init')
+IF NOT EXISTS (SELECT * FROM __migrations WHERE migration_name = '002_init')
 BEGIN
     INSERT INTO __migrations (migration_name, checksum) 
-    VALUES ('001_init', 'initial-schema-v1');
-    PRINT 'Migration 001_init recorded';
+    VALUES ('002_init', 'initial-schema-v1');
+    PRINT 'Migration 002_init recorded';
 END
 GO
 
 PRINT '========================================';
-PRINT 'Migration 001_init completed successfully!';
+PRINT 'Migration 002_init completed successfully!';
 PRINT '========================================';
 GO

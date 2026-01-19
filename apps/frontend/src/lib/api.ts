@@ -33,9 +33,14 @@ export const api = axios.create({
 
 api.interceptors.request.use(
     (config) => {
+        // Fix double /api prefix if present
+        if (config.url?.startsWith('/api/')) {
+            config.url = config.url.substring(4);
+        }
+
         // Add auth token if available
         if (typeof window !== 'undefined') {
-            const token = localStorage.getItem('token');
+            const token = localStorage.getItem('accessToken');
             if (token) {
                 config.headers.Authorization = `Bearer ${token}`;
             }
@@ -68,8 +73,10 @@ api.interceptors.response.use(
                 case 401:
                     // Handle unauthorized - redirect to login
                     if (typeof window !== 'undefined') {
-                        localStorage.removeItem('token');
-                        // window.location.href = '/login';
+                        localStorage.removeItem('accessToken');
+                        localStorage.removeItem('refreshToken');
+                        localStorage.removeItem('user');
+                        window.location.href = '/login';
                     }
                     break;
                 case 403:
@@ -159,6 +166,12 @@ export const reportsApi = {
     delete: (id: string) => api.delete(`/reports/${id}`),
 
     getStats: () => api.get('/reports/stats'),
+
+    getCategoryStats: () => api.get('/reports/stats/categories'),
+
+    getDistrictStats: () => api.get('/reports/stats/districts'),
+
+    getMonthlyStats: () => api.get('/reports/stats/monthly'),
 };
 
 // Categories
